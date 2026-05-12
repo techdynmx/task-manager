@@ -5,6 +5,7 @@ let activeTagFilter = null;
 let editingId = null;
 let dragSrcId = null;
 const openSubtasks = new Set();
+let nextId = Date.now();
 
 const PRIORITIES = ['low', 'medium', 'high'];
 
@@ -48,8 +49,8 @@ function isOverdue(dueDate) {
 }
 
 function advanceDueDate(dueDate, recurrence) {
-  const base = dueDate ? new Date(dueDate + 'T00:00:00') : new Date();
-  base.setDate(base.getDate() + (recurrence === 'daily' ? 1 : 7));
+  const base = dueDate ? new Date(dueDate) : new Date();
+  base.setUTCDate(base.getUTCDate() + (recurrence === 'daily' ? 1 : 7));
   return base.toISOString().slice(0, 10);
 }
 
@@ -66,7 +67,7 @@ function parseTags(input) {
 // Task CRUD
 
 function addTask(text, dueDate, recurrence, tags) {
-  tasks.push(normalizeTask({ id: Date.now(), text, completed: false, dueDate, priority: 'low', subtasks: [], recurrence, tags }));
+  tasks.push(normalizeTask({ id: ++nextId, text, completed: false, dueDate, priority: 'low', subtasks: [], recurrence, tags }));
   saveTasks();
   render();
 }
@@ -93,7 +94,7 @@ function toggleTask(id) {
   task.completed = !task.completed;
   if (task.completed && task.recurrence) {
     tasks.push(normalizeTask({
-      id: Date.now(),
+      id: ++nextId,
       text: task.text,
       completed: false,
       dueDate: advanceDueDate(task.dueDate, task.recurrence),
@@ -129,7 +130,7 @@ function moveTask(srcId, dstId) {
 function addSubtask(taskId, text) {
   const task = tasks.find(t => t.id === taskId);
   if (!task) return;
-  task.subtasks.push({ id: Date.now(), text, completed: false });
+  task.subtasks.push({ id: ++nextId, text, completed: false });
   saveTasks();
   render();
 }
@@ -310,10 +311,11 @@ function render() {
         editInput.type = 'text';
         editInput.className = 'edit-input';
         editInput.value = task.text;
-        editInput.addEventListener('blur', () => editTask(task.id, editInput.value || task.text));
+        let submitted = false;
+        editInput.addEventListener('blur', () => { if (!submitted) editTask(task.id, editInput.value || task.text); });
         editInput.addEventListener('keydown', e => {
-          if (e.key === 'Enter') { e.preventDefault(); editTask(task.id, editInput.value || task.text); }
-          if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
+          if (e.key === 'Enter') { e.preventDefault(); submitted = true; editTask(task.id, editInput.value || task.text); }
+          if (e.key === 'Escape') { e.preventDefault(); submitted = true; cancelEdit(); }
         });
         textWrap.appendChild(editInput);
         requestAnimationFrame(() => { editInput.focus(); editInput.select(); });
