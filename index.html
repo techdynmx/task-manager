@@ -10,6 +10,7 @@
     <div class="card">
       <header>
         <h1>Tasks</h1>
+        <button id="dark-toggle" aria-label="Toggle dark mode">🌙</button>
       </header>
 
       <main>
@@ -23,8 +24,23 @@
             />
             <button type="submit">Add</button>
           </div>
-          <input id="due-date" type="date" />
+          <div class="form-meta-row">
+            <input id="due-date" type="date" />
+            <select id="recurrence">
+              <option value="">No repeat</option>
+              <option value="daily">↻ Daily</option>
+              <option value="weekly">↻ Weekly</option>
+            </select>
+          </div>
+          <input
+            id="tag-input"
+            type="text"
+            placeholder="Tags (comma-separated, optional)"
+            autocomplete="off"
+          />
         </form>
+
+        <input id="search-input" type="search" placeholder="Search tasks…" />
 
         <nav id="filters">
           <button data-filter="all" class="active">All</button>
@@ -32,9 +48,17 @@
           <button data-filter="done">Done</button>
         </nav>
 
+        <nav id="tag-filters"></nav>
+
         <ul id="task-list"></ul>
 
-        <footer id="task-count"></footer>
+        <footer>
+          <span id="task-count"></span>
+          <div class="export-btns">
+            <button id="export-json">Export JSON</button>
+            <button id="export-csv">Export CSV</button>
+          </div>
+        </footer>
       </main>
     </div>
 
