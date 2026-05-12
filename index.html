@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="card">
+      <header>
+        <h1>Tasks</h1>
+      </header>
+
+      <main>
+        <form id="task-form">
+          <div class="form-row">
+            <input
+              id="task-input"
+              type="text"
+              placeholder="Add a new task…"
+              autocomplete="off"
+            />
+            <button type="submit">Add</button>
+          </div>
+          <input id="due-date" type="date" />
+        </form>
+
+        <nav id="filters">
+          <button data-filter="all" class="active">All</button>
+          <button data-filter="active">Active</button>
+          <button data-filter="done">Done</button>
+        </nav>
+
+        <ul id="task-list"></ul>
+
+        <footer id="task-count"></footer>
+      </main>
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
